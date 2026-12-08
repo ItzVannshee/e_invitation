@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨</title>
+    <title>✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨</title>
     <meta name="description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧">
 
     <!-- Open Graph / Social Sharing Meta Tags -->
@@ -12,15 +12,15 @@
     <meta property="og:url" content="https://vannsheekanika.vercel.app/">
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨">
-    <meta name="twitter:title" content="✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨">
+    <meta property="og:title" content="✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨">
+    <meta name="twitter:title" content="✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨">
     <meta property="og:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧">
     <meta name="twitter:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧">
     <meta property="og:image" content="https://vannsheekanika.vercel.app/assets/decorations/banner.jpg">
     <meta property="og:image:secure_url" content="https://vannsheekanika.vercel.app/assets/decorations/banner.jpg">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1706">
-    <meta property="og:image:height" content="2560">
+    <meta property="og:image:width" content="2048">
+    <meta property="og:image:height" content="3072">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://vannsheekanika.vercel.app/assets/decorations/banner.jpg">
 
@@ -51,18 +51,15 @@
     <!-- Floating Audio Toggle Button -->
     <button id="music-toggle" class="music-toggle" aria-label="Toggle background music">
         <i class="fas fa-music"></i>
-        <span class="music-wave"></span>
     </button>
 
     <!-- MAIN INTRO WRAPPER -->
     <div class="intro-wrapper">
         <!-- Intro Card as Content Inside It -->
-        <div class="intro-card" id="intro-card">
+        <div class="intro-card">
             <!-- Photo 3 Cover inside Intro Card -->
-            <div class="photo-cover-wrapper" id="photo-cover">
-                <img src="../assets/photos/our_photo_3.jpg" alt="Vannshee &amp; Kanika Wedding Photo" class="cover-photo">
-                <div class="overlay-vignette"></div>
-                <div class="overlay-bottom-gradient"></div>
+            <div class="photo-cover-wrapper">
+                <img src="../assets/photos/photo3.JPG" alt="Vannshee &amp; Kanika Wedding Photo" class="cover-photo">
             </div>
 
             <!-- Ceremony & Date Information -->
@@ -104,7 +101,7 @@
                         <div class="detail-row sub-row">
                             <span><i class="far fa-clock"></i> វេលាម៉ោង ០៥:០០ ល្ងាច</span>
                             <span class="dot">&bull;</span>
-                            <span><i class="fas fa-map-marker-alt"></i> សណ្ឋាគារភ្នំប្រុស ( អគារ B )</span>
+                            <span><i class="fas fa-map-marker-alt"></i> សណ្ឋាគារភ្នំប្រុស [អគារ B]</span>
                         </div>
                     </div>
                 </div>
@@ -199,29 +196,13 @@
         /* ==========================================================================
            1. 5-SECOND REDIRECT CONTROLLER
            ========================================================================== */
-        let remainingSeconds = 5;
         let isRedirecting = false;
-        let countdownTimer = null;
-
-        function updateCountdown() {
-            const counterEl = document.getElementById('countdown-seconds');
-            if (counterEl) {
-                counterEl.textContent = remainingSeconds;
-            }
-
-            if (remainingSeconds <= 0) {
-                directToDetail();
-                return;
-            }
-
-            remainingSeconds--;
-            countdownTimer = setTimeout(updateCountdown, 1000);
-        }
+        let redirectTimer = null;
 
         function directToDetail() {
             if (isRedirecting) return;
             isRedirecting = true;
-            if (countdownTimer) clearTimeout(countdownTimer);
+            if (redirectTimer) clearTimeout(redirectTimer);
 
             // Save audio playback position before redirecting to detail page
             saveAudioPosition();
@@ -244,9 +225,9 @@
             }, 380);
         }
 
-        // Start countdown once DOM is loaded
+        // Start 5-second auto-redirect once DOM is loaded
         document.addEventListener('DOMContentLoaded', () => {
-            updateCountdown();
+            redirectTimer = setTimeout(directToDetail, 5000);
             initAudioController();
             initPetals();
             initGuestMeta();

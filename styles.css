@@ -14,23 +14,12 @@
     --green-light: #208b50;
     --green-dark: #0f4d2c;
     --green-gradient: linear-gradient(135deg, #156d3e 0%, #259b58 50%, #0d4426 100%);
-    --green-gradient-soft: linear-gradient(135deg, rgba(21, 109, 62, 0.08) 0%, rgba(37, 155, 88, 0.14) 100%);
-
-    /* Royal Polished Gold (mapped to green) */
-    --gold-primary: #156d3e;
-    --gold-light: #208b50;
-    --gold-dark: #0f4d2c;
-    --gold-gradient: linear-gradient(135deg, #156d3e 0%, #259b58 50%, #0d4426 100%);
-    --gold-gradient-soft: linear-gradient(135deg, rgba(21, 109, 62, 0.08) 0%, rgba(37, 155, 88, 0.14) 100%);
 
     /* Warm Royal Cream & Ivory */
     --bg-cream: #faf7f2;
-    --bg-cream-soft: #f3ede2;
     --card-bg: rgba(255, 255, 255, 0.94);
     --card-border: rgba(21, 109, 62, 0.22);
     --shadow-soft: 0 10px 35px rgba(21, 109, 62, 0.08);
-    --shadow-gold: 0 8px 24px rgba(197, 155, 67, 0.25);
-    --shadow-green: 0 8px 24px rgba(21, 109, 62, 0.32);
 }
 
 * {
@@ -111,60 +100,6 @@ html, body {
     display: block;
     filter: drop-shadow(0 -4px 12px rgba(100, 80, 50, 0.08));
 }
-
-/* ==========================================================================
-   FLOATING MUSIC BUTTON
-   ========================================================================== */
-.music-toggle {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--green-gradient);
-    border: 2px solid #ffffff;
-    box-shadow: 0 4px 14px rgba(21, 109, 62, 0.35);
-    color: #ffffff;
-    cursor: pointer;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    outline: none;
-}
-
-.music-toggle:hover {
-    transform: scale(1.08);
-    box-shadow: 0 6px 20px rgba(21, 109, 62, 0.45);
-}
-
-.music-toggle.playing i {
-    animation: spinSlow 6s linear infinite;
-}
-
-.music-wave {
-    display: none;
-    position: absolute;
-    bottom: 5px;
-    gap: 2px;
-}
-
-.music-toggle.playing .music-wave {
-    display: flex;
-}
-
-.music-wave span {
-    width: 2px;
-    height: 8px;
-    background: #ffffff;
-    border-radius: 2px;
-    animation: waveBounce 0.8s ease-in-out infinite alternate;
-}
-
-.music-wave span:nth-child(2) { animation-delay: 0.2s; height: 12px; }
-.music-wave span:nth-child(3) { animation-delay: 0.4s; height: 6px; }
 
 /* ==========================================================================
    MAIN COVER CONTAINER
@@ -538,16 +473,6 @@ html, body {
 @keyframes gentlePulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.04); }
-}
-
-@keyframes spinSlow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-@keyframes waveBounce {
-    from { transform: scaleY(0.4); }
-    to { transform: scaleY(1.2); }
 }
 
 @keyframes shimmerSheen {

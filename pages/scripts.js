@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initAudioController();
     initPetals();
     initLightbox();
-    initBannerZoom();
 });
 
 // ==========================================================================
@@ -60,7 +59,7 @@ setCleanGuestUrl(initialGuestId);
 async function initGuestName() {
     const guestId = initialGuestId;
     const guestTargetEl = document.getElementById('guest-target-name');
-    const backLinks = document.querySelectorAll('.btn-return, .floating-back-btn');
+    const backLinks = document.querySelectorAll('.btn-return');
     const cleanUrl = isCleanUrlSupported();
 
     const updateBackLinks = (validId) => {
@@ -403,182 +402,7 @@ function nextLightbox(event) {
 }
 
 // ==========================================================================
-// 5. BANNER INVITATION ZOOM & PAN CONTROLLER
-// ==========================================================================
-let bannerScale = 1;
-let bannerPanX = 0;
-let bannerPanY = 0;
-let isBannerDragging = false;
-let bannerStartX = 0;
-let bannerStartY = 0;
-let bannerInitialPinchDistance = null;
-let bannerInitialScale = 1;
-let lastBannerTapTime = 0;
-
-function initBannerZoom() {
-    const viewport = document.getElementById('banner-viewport');
-    const zoomImg = document.getElementById('banner-zoom-img');
-    if (!viewport || !zoomImg) return;
-
-    // Mouse drag for panning when zoomed
-    viewport.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        isBannerDragging = true;
-        bannerStartX = e.clientX - bannerPanX;
-        bannerStartY = e.clientY - bannerPanY;
-        viewport.classList.add('is-dragging');
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (!isBannerDragging) return;
-        e.preventDefault();
-        bannerPanX = e.clientX - bannerStartX;
-        bannerPanY = e.clientY - bannerStartY;
-        applyBannerTransform();
-    });
-
-    window.addEventListener('mouseup', () => {
-        if (isBannerDragging) {
-            isBannerDragging = false;
-            if (viewport) viewport.classList.remove('is-dragging');
-        }
-    });
-
-    // Touch support: 1-finger drag/pan & double-tap, 2-finger pinch zoom
-    viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-            const now = Date.now();
-            if (now - lastBannerTapTime < 320) {
-                // Double tap
-                e.preventDefault();
-                toggleBannerDoubleTapZoom();
-                lastBannerTapTime = 0;
-                return;
-            }
-            lastBannerTapTime = now;
-
-            isBannerDragging = true;
-            bannerStartX = e.touches[0].clientX - bannerPanX;
-            bannerStartY = e.touches[0].clientY - bannerPanY;
-        } else if (e.touches.length === 2) {
-            isBannerDragging = false;
-            bannerInitialPinchDistance = Math.hypot(
-                e.touches[0].clientX - e.touches[1].clientX,
-                e.touches[0].clientY - e.touches[1].clientY
-            );
-            bannerInitialScale = bannerScale;
-        }
-    }, { passive: false });
-
-    viewport.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1 && isBannerDragging && bannerScale > 1) {
-            e.preventDefault();
-            bannerPanX = e.touches[0].clientX - bannerStartX;
-            bannerPanY = e.touches[0].clientY - bannerStartY;
-            applyBannerTransform();
-        } else if (e.touches.length === 2 && bannerInitialPinchDistance) {
-            e.preventDefault();
-            const currentDist = Math.hypot(
-                e.touches[0].clientX - e.touches[1].clientX,
-                e.touches[0].clientY - e.touches[1].clientY
-            );
-            const scaleFactor = currentDist / bannerInitialPinchDistance;
-            bannerScale = Math.min(Math.max(1, bannerInitialScale * scaleFactor), 4.5);
-            applyBannerTransform();
-        }
-    }, { passive: false });
-
-    viewport.addEventListener('touchend', (e) => {
-        if (e.touches.length < 2) {
-            bannerInitialPinchDistance = null;
-        }
-        if (e.touches.length === 0) {
-            isBannerDragging = false;
-        }
-    });
-
-    // Mouse wheel zoom
-    viewport.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.3 : -0.3;
-        zoomBanner(delta);
-    }, { passive: false });
-
-    // Double click on desktop
-    zoomImg.addEventListener('dblclick', (e) => {
-        e.preventDefault();
-        toggleBannerDoubleTapZoom();
-    });
-
-    // Keyboard shortcuts
-    document.addEventListener('keydown', (e) => {
-        const modal = document.getElementById('banner-modal');
-        if (!modal || !modal.classList.contains('active')) return;
-
-        if (e.key === 'Escape') closeBannerModal();
-        if (e.key === '+' || e.key === '=') zoomBanner(0.35);
-        if (e.key === '-' || e.key === '_') zoomBanner(-0.35);
-        if (e.key === '0') resetBannerZoom();
-    });
-}
-
-function openBannerModal() {
-    const modal = document.getElementById('banner-modal');
-    if (!modal) return;
-    resetBannerZoom();
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeBannerModal() {
-    const modal = document.getElementById('banner-modal');
-    if (!modal) return;
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-}
-
-function handleBannerModalBackdrop(e) {
-    // Only close if clicking directly on the backdrop/viewport, not on toolbar buttons or image
-    if (e.target.id === 'banner-modal' || e.target.id === 'banner-viewport') {
-        if (!isBannerDragging && bannerScale === 1) {
-            closeBannerModal();
-        }
-    }
-}
-
-function zoomBanner(delta) {
-    bannerScale = Math.min(Math.max(1, bannerScale + delta), 4.5);
-    if (bannerScale === 1) {
-        bannerPanX = 0;
-        bannerPanY = 0;
-    }
-    applyBannerTransform();
-}
-
-function resetBannerZoom() {
-    bannerScale = 1;
-    bannerPanX = 0;
-    bannerPanY = 0;
-    applyBannerTransform();
-}
-
-function toggleBannerDoubleTapZoom() {
-    if (bannerScale > 1.2) {
-        resetBannerZoom();
-    } else {
-        bannerScale = 2.4;
-        applyBannerTransform();
-    }
-}
-
-function applyBannerTransform() {
-    const zoomImg = document.getElementById('banner-zoom-img');
-    if (!zoomImg) return;
-    zoomImg.style.transform = `translate(${bannerPanX}px, ${bannerPanY}px) scale(${bannerScale})`;
-}
-
-// ==========================================================================
-// 6. SAVE QR CODE IMAGE (Supports Native Save to Photos via Web Share API)
+// 5. SAVE QR CODE IMAGE (Supports Native Save to Photos via Web Share API)
 // ==========================================================================
 async function saveQrImage(event) {
     const qrUrl = '../assets/decorations/aba_qr.jpg';

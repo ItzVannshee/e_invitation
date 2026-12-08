@@ -16,19 +16,10 @@
     --green-gradient: linear-gradient(135deg, #156d3e 0%, #259b58 50%, #0d4426 100%);
     --green-gradient-soft: linear-gradient(135deg, rgba(21, 109, 62, 0.08) 0%, rgba(37, 155, 88, 0.14) 100%);
 
-    /* Gold / Accent variables remapped to green for complete elegance */
-    --gold-primary: #156d3e;
-    --gold-light: #208b50;
-    --gold-dark: #0f4d2c;
-    --gold-gradient: linear-gradient(135deg, #156d3e 0%, #259b58 50%, #0d4426 100%);
-    --gold-gradient-soft: linear-gradient(135deg, rgba(21, 109, 62, 0.08) 0%, rgba(37, 155, 88, 0.14) 100%);
-
     /* Warm Royal Cream & Ivory */
     --bg-cream: #faf7f2;
-    --bg-cream-soft: #f3ede2;
     --card-bg: rgba(243, 246, 241, 0.94);
     --card-border: rgba(21, 109, 62, 0.22);
-    --shadow-soft: 0 10px 30px rgba(21, 109, 62, 0.08);
     --shadow-card: 0 8px 24px rgba(21, 109, 62, 0.12);
 }
 
@@ -74,7 +65,7 @@ body {
 }
 
 /* ==========================================================================
-   FLOATING BUTTONS (AUDIO & BACK)
+   FLOATING AUDIO BUTTON
    ========================================================================== */
 .music-toggle {
     position: fixed;
@@ -103,54 +94,6 @@ body {
 
 .music-toggle.playing i {
     animation: spinSlow 6s linear infinite;
-}
-
-.music-wave {
-    display: none;
-    position: absolute;
-    bottom: 5px;
-    gap: 2px;
-}
-
-.music-toggle.playing .music-wave {
-    display: flex;
-}
-
-.music-wave span {
-    width: 2px;
-    height: 8px;
-    background: #ffffff;
-    border-radius: 2px;
-    animation: waveBounce 0.8s ease-in-out infinite alternate;
-}
-
-.music-wave span:nth-child(2) { animation-delay: 0.2s; height: 12px; }
-.music-wave span:nth-child(3) { animation-delay: 0.4s; height: 6px; }
-
-.floating-back-btn {
-    position: fixed;
-    top: 18px;
-    left: 18px;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 4px 12px rgba(21, 109, 62, 0.1);
-    color: var(--green-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    z-index: 60;
-    transition: all 0.3s ease;
-}
-
-.floating-back-btn:hover {
-    background: #ffffff;
-    transform: scale(1.08);
-    box-shadow: 0 6px 16px rgba(21, 109, 62, 0.25);
-    color: var(--green-dark);
 }
 
 /* ==========================================================================
@@ -566,7 +509,6 @@ body {
     border: 1px solid rgba(21, 109, 62, 0.25);
     border-radius: 16px;
     padding: 18px 14px;
-    margin-bottom: 20px;
     box-shadow: inset 0 0 14px rgba(21, 109, 62, 0.05);
 }
 
@@ -610,64 +552,6 @@ body {
 .highlight-venue i {
     color: var(--green-primary);
     margin-right: 4px;
-}
-
-.highlight-venue-en {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 13.5px;
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-.calendar-action-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 100%;
-}
-
-.btn-calendar, .btn-calendar-ics {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 11px 20px;
-    border-radius: 50px;
-    font-size: 13.5px;
-    font-family: 'Kantumruy Pro', sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.btn-calendar {
-    background: #ffffff;
-    color: #4285F4;
-    border: 1px solid rgba(66, 133, 244, 0.3);
-    box-shadow: 0 2px 8px rgba(66, 133, 244, 0.1);
-}
-
-.btn-calendar:hover {
-    background: #f7f9ff;
-    border-color: #4285F4;
-    transform: translateY(-2px);
-}
-
-.btn-calendar-ics {
-    background: var(--green-gradient-soft);
-    color: var(--green-dark);
-    border: 1px solid rgba(21, 109, 62, 0.3);
-    box-shadow: 0 2px 8px rgba(21, 109, 62, 0.12);
-}
-
-.btn-calendar-ics i {
-    color: var(--green-primary);
-}
-
-.btn-calendar-ics:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(21, 109, 62, 0.22);
-    color: var(--green-primary);
 }
 
 /* ==========================================================================
@@ -827,9 +711,10 @@ body {
 
 .swatches-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 14px 16px;
 }
 
 .swatch-item {
@@ -866,13 +751,7 @@ body {
     font-size: 17px;
     font-weight: 400;
     color: var(--green-dark);
-    margin-bottom: 4px;
-}
-
-.venue-address {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .map-frame-wrapper {
@@ -978,9 +857,10 @@ body {
 }
 
 .gallery-grid {
+    --gallery-gap: 10px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: var(--gallery-gap);
 }
 
 .gallery-item {
@@ -992,6 +872,12 @@ body {
     box-shadow: 0 4px 10px rgba(21, 109, 62, 0.1);
     background: #edf5ef;
     border: 1.5px solid rgba(21, 109, 62, 0.22);
+}
+
+.gallery-item.gallery-item--featured {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - var(--gallery-gap)) / 2);
 }
 
 .gallery-item img {
@@ -1027,41 +913,9 @@ body {
     opacity: 1;
 }
 
-.gallery-reserved-banner {
-    margin-top: 16px;
-    padding: 10px 14px;
-    background: #f4faf6;
-    border: 1px dashed rgba(21, 109, 62, 0.3);
-    border-radius: 12px;
-    font-size: 12px;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.gallery-reserved-banner i {
-    color: var(--green-primary);
-    font-size: 14px;
-}
-
-.gallery-reserved-banner code {
-    background: rgba(21, 109, 62, 0.12);
-    color: var(--green-dark);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: monospace;
-}
-
 /* ==========================================================================
-   SECTION: WEDDING GIFT QR (ចំណងដៃអាពាហ៍ពិពាហ៍)
+   SECTION 9: WEDDING GIFT QR (ចំណងដៃអាពាហ៍ពិពាហ៍)
    ========================================================================== */
-.gift-card {
-    text-align: center;
-    padding-bottom: 28px;
-}
-
 .gift-subtitle {
     font-family: 'Cormorant Garamond', serif;
     font-size: 15px;
@@ -1195,16 +1049,6 @@ body {
     margin-bottom: 12px;
 }
 
-.message-highlight {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--green-dark);
-    background: #f0f7f3;
-    border-radius: 10px;
-    padding: 10px 12px;
-    line-height: 1.8;
-}
-
 .message-wish {
     font-size: 13.5px;
     color: var(--green-dark);
@@ -1287,238 +1131,6 @@ body {
     font-size: 11px;
     color: var(--text-muted);
     opacity: 0.75;
-}
-
-/* ==========================================================================
-   OFFICIAL WEDDING INVITATION BANNER
-   ========================================================================== */
-.banner-invitation-card {
-    padding: 26px 18px 22px;
-}
-
-.banner-card-subtitle {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 15px;
-    font-style: italic;
-    color: var(--text-muted);
-    margin-top: -12px;
-    margin-bottom: 18px;
-}
-
-.banner-preview-box {
-    position: relative;
-    cursor: pointer;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #ffffff;
-    border: 2px solid rgba(21, 109, 62, 0.25);
-    box-shadow: 0 8px 24px rgba(21, 109, 62, 0.15);
-    transition: all 0.35s ease;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.banner-preview-box:hover {
-    transform: translateY(-3px);
-    border-color: rgba(21, 109, 62, 0.5);
-    box-shadow: 0 14px 32px rgba(21, 109, 62, 0.25);
-}
-
-.banner-img-frame {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    display: block;
-}
-
-.banner-display-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    transition: transform 0.4s ease;
-}
-
-.banner-preview-box:hover .banner-display-img {
-    transform: scale(1.02);
-}
-
-.banner-zoom-trigger {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 5;
-    pointer-events: none;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-.zoom-badge-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(21, 109, 62, 0.92);
-    color: #ffffff;
-    padding: 10px 22px;
-    border-radius: 50px;
-    font-family: 'Dangrek', 'Kdam Thmor Pro', 'Kantumruy Pro', sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: normal;
-    border: 1.5px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: all 0.3s ease;
-    animation: bannerBadgePulse 2.8s infinite;
-}
-
-@keyframes bannerBadgePulse {
-    0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-    }
-    50% {
-        transform: scale(1.04);
-        box-shadow: 0 6px 24px rgba(21, 109, 62, 0.6);
-    }
-}
-
-.banner-interaction-hint {
-    font-size: 12.5px;
-    color: var(--text-muted);
-    margin-top: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    line-height: 1.5;
-}
-
-.banner-interaction-hint i {
-    color: var(--green-primary);
-}
-
-/* ==========================================================================
-   BANNER FULLSCREEN ZOOM MODAL
-   ========================================================================== */
-.banner-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.93);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    z-index: 2000;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-}
-
-.banner-modal.active {
-    display: flex;
-    animation: fadeIn 0.25s ease-out;
-}
-
-.banner-modal-toolbar {
-    position: absolute;
-    top: 18px;
-    right: 20px;
-    z-index: 2030;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.16);
-    padding: 6px 12px;
-    border-radius: 50px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-}
-
-.banner-tool-btn {
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: #ffffff;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.banner-tool-btn:hover {
-    background: rgba(255, 255, 255, 0.4);
-    transform: scale(1.1);
-}
-
-.banner-tool-btn:active {
-    transform: scale(0.92);
-}
-
-.banner-tool-close {
-    background: rgba(220, 53, 69, 0.85);
-    margin-left: 4px;
-}
-
-.banner-tool-close:hover {
-    background: rgba(220, 53, 69, 1);
-}
-
-.banner-modal-viewport {
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    cursor: grab;
-}
-
-.banner-modal-viewport.is-dragging {
-    cursor: grabbing;
-}
-
-.banner-zoom-img {
-    max-width: 90vw;
-    max-height: 85vh;
-    object-fit: contain;
-    border-radius: 10px;
-    box-shadow: 0 10px 45px rgba(0, 0, 0, 0.65);
-    border: 1.5px solid rgba(255, 255, 255, 0.3);
-    transition: transform 0.15s ease-out;
-    transform-origin: center center;
-    will-change: transform;
-    pointer-events: auto;
-}
-
-.banner-modal-hint {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2030;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.85);
-    background: rgba(0, 0, 0, 0.6);
-    padding: 6px 18px;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    pointer-events: none;
-    font-family: 'Kantumruy Pro', sans-serif;
-    white-space: nowrap;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
 }
 
 /* ==========================================================================
@@ -1626,11 +1238,6 @@ body {
     to { transform: rotate(360deg); }
 }
 
-@keyframes waveBounce {
-    from { transform: scaleY(0.4); }
-    to { transform: scaleY(1.2); }
-}
-
 /* ==========================================================================
    RESPONSIVE ADJUSTMENTS
    ========================================================================== */
@@ -1665,41 +1272,9 @@ body {
     }
 
     .gallery-grid {
+        --gallery-gap: 8px;
         grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-    }
-
-    .banner-invitation-card {
-        padding: 20px 12px 18px;
-    }
-
-    .zoom-badge-btn {
-        padding: 8px 16px;
-        font-size: 13px;
-    }
-
-    .banner-modal-toolbar {
-        top: 12px;
-        right: 12px;
-        gap: 6px;
-        padding: 4px 8px;
-    }
-
-    .banner-tool-btn {
-        width: 35px;
-        height: 35px;
-        font-size: 13.5px;
-    }
-
-    .banner-zoom-img {
-        max-width: 95vw;
-        max-height: 80vh;
-    }
-
-    .banner-modal-hint {
-        bottom: 14px;
-        font-size: 11px;
-        padding: 5px 12px;
+        gap: var(--gallery-gap);
     }
 
     .qr-frame {

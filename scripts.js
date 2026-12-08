@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initGuestName();
     initCountdown();
     initPetals();
-    initAudioController();
 });
 
 // ==========================================================================
@@ -117,7 +116,7 @@ async function initGuestName() {
         }
 
         // Dynamically update document & meta titles
-        const dynamicTitle = `✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ ${guestName}`;
+        const dynamicTitle = `✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ ${guestName}`;
         document.title = dynamicTitle;
 
         const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -224,7 +223,6 @@ function initPetals() {
             this.rotation = Math.random() * Math.PI * 2;
             this.rotationSpeed = (Math.random() - 0.5) * 0.02;
             this.oscillationSpeed = Math.random() * 0.02 + 0.01;
-            this.oscillationDistance = Math.random() * 30 + 10;
             this.angle = Math.random() * Math.PI * 2;
             this.color = petalColors[Math.floor(Math.random() * petalColors.length)];
         }
@@ -274,84 +272,15 @@ function initPetals() {
 }
 
 // ==========================================================================
-// 4. AUDIO CONTROLLER & STATE SHARING
-// ==========================================================================
-let audio = null;
-let musicToggle = null;
-
-function initAudioController() {
-    audio = document.getElementById('background-music');
-    musicToggle = document.getElementById('music-toggle');
-    if (!audio || !musicToggle) return;
-
-    // Check if user previously muted/unmuted
-    const savedState = localStorage.getItem('wedding_music_state');
-    if (savedState === 'playing') {
-        playMusic();
-    }
-
-    musicToggle.addEventListener('click', () => {
-        if (audio.paused) {
-            playMusic();
-        } else {
-            pauseMusic();
-        }
-    });
-
-    audio.addEventListener('play', () => {
-        musicToggle.classList.add('playing');
-        localStorage.setItem('wedding_music_state', 'playing');
-    });
-
-    audio.addEventListener('pause', () => {
-        musicToggle.classList.remove('playing');
-        localStorage.setItem('wedding_music_state', 'paused');
-    });
-
-    // Try autoplay on first interaction anywhere on page if allowed
-    const enableAudioOnFirstTouch = () => {
-        if (audio && audio.paused && localStorage.getItem('wedding_music_state') !== 'paused') {
-            playMusic();
-        }
-        document.removeEventListener('click', enableAudioOnFirstTouch);
-        document.removeEventListener('touchstart', enableAudioOnFirstTouch);
-    };
-
-    document.addEventListener('click', enableAudioOnFirstTouch, { once: true });
-    document.addEventListener('touchstart', enableAudioOnFirstTouch, { once: true });
-}
-
-function playMusic() {
-    if (!audio) return;
-    audio.play().then(() => {
-        if (musicToggle) musicToggle.classList.add('playing');
-        localStorage.setItem('wedding_music_state', 'playing');
-    }).catch(err => {
-        console.log("Audio autoplay prevented by browser:", err);
-    });
-}
-
-function pauseMusic() {
-    if (!audio) return;
-    audio.pause();
-    if (musicToggle) musicToggle.classList.remove('playing');
-    localStorage.setItem('wedding_music_state', 'paused');
-}
-
-// ==========================================================================
-// 5. OPEN INVITATION HANDLER & FIREWORKS
+// 4. OPEN INVITATION HANDLER & FIREWORKS
 // ==========================================================================
 function handleOpenInvitation(event) {
     event.preventDefault();
     const targetHref = event.currentTarget.getAttribute('href');
 
     // Reset music so it starts over again from 0:00 when directing to intro
-    if (audio) {
-        audio.currentTime = 0;
-    }
     localStorage.setItem('wedding_music_time', '0');
     localStorage.setItem('wedding_music_state', 'playing');
-    playMusic();
 
     // Trigger celebration spark effect
     playSparkles();

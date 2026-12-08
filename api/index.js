@@ -25,8 +25,8 @@ module.exports = (req, res) => {
         const rawId = req.query.id ? String(req.query.id).trim() : '';
         const guestClean = rawId ? (guestMap.get(rawId) || '') : '';
 
-        // 2. Build Title: Matches "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ [Guest]"
-        const baseTitle = "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨";
+        // 2. Build Title: Matches "✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ [Guest]"
+        const baseTitle = "✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨";
         const pageTitle = guestClean ? `${baseTitle} - សូមគោរពអញ្ជើញ ${guestClean}` : baseTitle;
 
         // 3. Khmer wedding invitation description
