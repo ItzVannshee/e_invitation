@@ -117,7 +117,7 @@ async function initGuestName() {
         }
 
         // Dynamically update document & meta titles
-        const dynamicTitle = `✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - Welcome ${guestName}`;
+        const dynamicTitle = `✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ ${guestName}`;
         document.title = dynamicTitle;
 
         const ogTitle = document.querySelector('meta[property="og:title"]');

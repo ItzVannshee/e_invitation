@@ -25,9 +25,9 @@ module.exports = (req, res) => {
         const rawId = req.query.id ? String(req.query.id).trim() : '';
         const guestClean = rawId ? (guestMap.get(rawId) || '') : '';
 
-        // 2. Build Title: Matches "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - Welcome [Guest]"
+        // 2. Build Title: Matches "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - សូមគោរពអញ្ជើញ [Guest]"
         const baseTitle = "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨";
-        const pageTitle = guestClean ? `${baseTitle} - Welcome ${guestClean}` : baseTitle;
+        const pageTitle = guestClean ? `${baseTitle} - សូមគោរពអញ្ជើញ ${guestClean}` : baseTitle;
 
         // 3. Khmer wedding invitation description
         const defaultDescription = "សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧";
@@ -49,8 +49,9 @@ module.exports = (req, res) => {
         let html = fs.readFileSync(indexPath, 'utf8');
 
         // Ensure relative assets resolve from root when accessed via /g/:id or /invite/:id
+        // Keep <meta charset="UTF-8"> first in <head> for strict HTML5/bot parsers
         if (req.query.base === '1' && !/<base\s/i.test(html)) {
-            html = html.replace(/<head>/i, '<head>\n    <base href="/">');
+            html = html.replace(/(<meta\s+charset="[^"]*"\s*\/?>)/i, '$1\n    <base href="/">');
         }
 
         // 6. Inject dynamic meta tags
