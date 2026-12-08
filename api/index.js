@@ -1,5 +1,14 @@
 const fs = require('fs');
 const path = require('path');
+const guestsList = require('../guests.json');
+
+const guestMap = new Map(
+    Array.isArray(guestsList)
+        ? guestsList
+            .filter(item => item && item.value && item.text)
+            .map(item => [String(item.value).trim(), String(item.text).trim()])
+        : []
+);
 
 function escapeAttr(str) {
     return String(str)
@@ -12,19 +21,9 @@ function escapeAttr(str) {
 
 module.exports = (req, res) => {
     try {
-        // 1. Extract guest name from query parameters or URL path
-        let guest = req.query.to || req.query.name || req.query.guest || req.query.g || req.query.guestName || '';
-        
-        let guestClean = '';
-        if (guest) {
-            try {
-                const cleaned = String(guest).replace(/\+/g, ' ');
-                guestClean = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-            } catch (e) {
-                guestClean = String(guest).replace(/\+/g, ' ');
-            }
-            guestClean = guestClean.trim();
-        }
+        // 1. Resolve guest name strictly by guestId from static guests.json
+        const rawId = req.query.id ? String(req.query.id).trim() : '';
+        const guestClean = rawId ? (guestMap.get(rawId) || '') : '';
 
         // 2. Build Title: Matches "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - Welcome [Guest]"
         const baseTitle = "✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨";
@@ -46,6 +45,11 @@ module.exports = (req, res) => {
         // 5. Read base index.html
         const indexPath = path.join(process.cwd(), 'index.html');
         let html = fs.readFileSync(indexPath, 'utf8');
+
+        // Ensure relative assets resolve from root when accessed via /g/:id or /invite/:id
+        if (req.query.base === '1' && !/<base\s/i.test(html)) {
+            html = html.replace(/<head>/i, '<head>\n    <base href="/">');
+        }
 
         // 6. Inject dynamic meta tags
         const safeTitle = escapeAttr(pageTitle);

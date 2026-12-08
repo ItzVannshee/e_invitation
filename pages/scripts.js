@@ -11,43 +11,60 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==========================================================================
-// 1. DYNAMIC GUEST NAME
+// 1. DYNAMIC GUEST NAME FROM STATIC guests.json BY GUEST ID
 // ==========================================================================
-function initGuestName() {
+const DEFAULT_GUEST_NAME = 'ភ្ញៀវកិត្តិយស';
+
+async function initGuestName() {
     const urlParams = new URLSearchParams(window.location.search);
-    const guestParam = urlParams.get('to') || urlParams.get('name') || urlParams.get('guest') || urlParams.get('g');
+    const guestId = (urlParams.get('id') || '').trim();
     const guestTargetEl = document.getElementById('guest-target-name');
-    
-    if (guestParam) {
-        let decodedName = '';
-        try {
-            const cleaned = guestParam.replace(/\+/g, ' ');
-            decodedName = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-        } catch (e) {
-            decodedName = guestParam.replace(/\+/g, ' ');
-        }
-        decodedName = decodedName.trim();
+    const backLinks = document.querySelectorAll('.btn-return, .floating-back-btn');
 
-        if (guestTargetEl && decodedName) {
-            guestTargetEl.textContent = decodedName;
-        }
+    const updateBackLinks = (validId) => {
+        backLinks.forEach(link => {
+            const rawHref = link.getAttribute('href').split('?')[0];
+            link.setAttribute('href', validId ? `${rawHref}?id=${encodeURIComponent(validId)}` : rawHref);
+        });
+    };
 
-        if (decodedName) {
-            const dynamicDesc = `សូមគោរពអញ្ជើញ ${decodedName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
-            const metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
-            const ogDesc = document.querySelector('meta[property="og:description"]');
-            if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
-            const twDesc = document.querySelector('meta[name="twitter:description"]');
-            if (twDesc) twDesc.setAttribute('content', dynamicDesc);
-        }
+    if (!guestId) {
+        if (guestTargetEl) guestTargetEl.textContent = DEFAULT_GUEST_NAME;
+        updateBackLinks('');
+        return;
     }
 
-    // Preserve guest parameter on back button
-    const backBtn = document.querySelector('.floating-back-btn');
-    if (backBtn && window.location.search) {
-        const rawHref = backBtn.getAttribute('href').split('?')[0];
-        backBtn.setAttribute('href', rawHref + window.location.search);
+    try {
+        const response = await fetch('../guests.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Failed to load guests list (${response.status})`);
+        const guests = await response.json();
+        const matchedGuest = Array.isArray(guests)
+            ? guests.find(item => item && String(item.value) === guestId)
+            : null;
+
+        const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
+
+        if (!guestName) {
+            if (guestTargetEl) guestTargetEl.textContent = DEFAULT_GUEST_NAME;
+            updateBackLinks('');
+            return;
+        }
+
+        if (guestTargetEl) {
+            guestTargetEl.textContent = guestName;
+        }
+
+        const dynamicDesc = `សូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
+        const ogDesc = document.querySelector('meta[property="og:description"]');
+        if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
+        const twDesc = document.querySelector('meta[name="twitter:description"]');
+        if (twDesc) twDesc.setAttribute('content', dynamicDesc);
+
+        updateBackLinks(matchedGuest.value);
+    } catch (err) {
+        console.error('Could not resolve guest ID:', err);
     }
 }
 

@@ -10,38 +10,78 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==========================================================================
-// 1. DYNAMIC GUEST NAME FROM URL
+// 1. DYNAMIC GUEST NAME FROM STATIC guests.json BY GUEST ID
 // ==========================================================================
-function initGuestName() {
-    const urlParams = new URLSearchParams(window.location.search);
-    let guestParam = urlParams.get('to') || urlParams.get('name') || urlParams.get('guest') || urlParams.get('g');
+const DEFAULT_GUEST_NAME = 'ភ្ញៀវកិត្តិយស';
 
-    // Also support /g/GuestName pathname
-    if (!guestParam && window.location.pathname.includes('/g/')) {
-        const parts = window.location.pathname.split('/g/');
-        if (parts[1]) {
-            guestParam = parts[1].split('/')[0].split('?')[0];
+function getGuestIdFromUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let guestId = urlParams.get('id');
+
+    // Also support clean URLs like /<guestId>, /g/<guestId>, or /invite/<guestId>
+    if (!guestId) {
+        const subMatch = window.location.pathname.match(/^\/(?:g|invite)\/([^/?#]+)/i);
+        if (subMatch && subMatch[1]) {
+            try {
+                guestId = decodeURIComponent(subMatch[1]);
+            } catch (e) {
+                guestId = subMatch[1];
+            }
+        } else {
+            const rootMatch = window.location.pathname.match(/^\/([a-zA-Z0-9_-]+)\/?$/);
+            if (rootMatch && rootMatch[1]) {
+                const reservedPaths = new Set(['index', 'intro', 'welcome', 'detail', 'invitation', 'pages', 'assets', 'api']);
+                if (!reservedPaths.has(rootMatch[1].toLowerCase())) {
+                    guestId = rootMatch[1];
+                }
+            }
         }
     }
 
-    const guestEl = document.getElementById('guest-name');
-    let decodedName = '';
-    
-    if (guestParam) {
-        try {
-            const cleaned = guestParam.replace(/\+/g, ' ');
-            decodedName = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-        } catch (e) {
-            decodedName = guestParam.replace(/\+/g, ' ');
-        }
-        decodedName = decodedName.trim();
+    return guestId ? guestId.trim() : '';
+}
 
-        if (guestEl && decodedName) {
-            guestEl.textContent = decodedName;
+async function initGuestName() {
+    const guestId = getGuestIdFromUrl();
+    const guestEl = document.getElementById('guest-name');
+    const openBtn = document.getElementById('open-btn');
+    const isRootFile = window.location.pathname === '/' || /\/index\.html$/i.test(window.location.pathname);
+    const useAbsolutePaths = !isRootFile && window.location.protocol !== 'file:';
+    const introBaseHref = useAbsolutePaths ? '/pages/intro.html' : 'pages/intro.html';
+    const guestsJsonPath = useAbsolutePaths ? '/guests.json' : 'guests.json';
+
+    // Always strip arbitrary query params (like ?to=, ?name=, ?guest=, ?g=)
+    if (openBtn) {
+        openBtn.setAttribute('href', guestId ? `${introBaseHref}?id=${encodeURIComponent(guestId)}` : introBaseHref);
+    }
+
+    if (!guestId) {
+        if (guestEl) guestEl.textContent = DEFAULT_GUEST_NAME;
+        return;
+    }
+
+    try {
+        const response = await fetch(guestsJsonPath, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Failed to load guests list (${response.status})`);
+        const guests = await response.json();
+        const matchedGuest = Array.isArray(guests)
+            ? guests.find(item => item && String(item.value) === guestId)
+            : null;
+
+        const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
+
+        if (!guestName) {
+            if (guestEl) guestEl.textContent = DEFAULT_GUEST_NAME;
+            if (openBtn) openBtn.setAttribute('href', introBaseHref);
+            return;
+        }
+
+        if (guestEl) {
+            guestEl.textContent = guestName;
         }
 
         // Dynamically update document & meta titles
-        const dynamicTitle = `✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - Welcome ${decodedName}`;
+        const dynamicTitle = `✨ ពិធីមង្គលការ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨ - Welcome ${guestName}`;
         document.title = dynamicTitle;
 
         const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -51,8 +91,8 @@ function initGuestName() {
         if (twTitle) twTitle.setAttribute('content', dynamicTitle);
 
         // Dynamically update description meta tags
-        const dynamicDesc = `សូមគោរពអញ្ជើញ ${decodedName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
-        
+        const dynamicDesc = `សូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
+
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
 
@@ -61,16 +101,12 @@ function initGuestName() {
 
         const twDesc = document.querySelector('meta[name="twitter:description"]');
         if (twDesc) twDesc.setAttribute('content', dynamicDesc);
-    }
 
-    // Forward guest parameter to the next page link
-    const openBtn = document.getElementById('open-btn');
-    if (openBtn) {
-        const rawHref = openBtn.getAttribute('href').split('?')[0];
-        const search = window.location.search || (decodedName ? `?to=${encodeURIComponent(decodedName)}` : '');
-        if (search) {
-            openBtn.setAttribute('href', rawHref + search);
+        if (openBtn) {
+            openBtn.setAttribute('href', `${introBaseHref}?id=${encodeURIComponent(matchedGuest.value)}`);
         }
+    } catch (err) {
+        console.error('Could not resolve guest ID:', err);
     }
 }
 

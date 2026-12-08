@@ -2,43 +2,18 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/g/:name", "destination": "/api/index.js?to=:name" },
+    { "source": "/intro", "destination": "/pages/intro.html" },
+    { "source": "/welcome", "destination": "/pages/intro.html" },
+    { "source": "/detail", "destination": "/pages/detail_page.html" },
+    { "source": "/invitation", "destination": "/pages/detail_page.html" },
+    { "source": "/g/:id", "destination": "/api/index.js?id=:id&base=1" },
+    { "source": "/invite/:id", "destination": "/api/index.js?id=:id&base=1" },
     {
       "source": "/",
       "has": [
         {
           "type": "query",
-          "key": "to"
-        }
-      ],
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "name"
-        }
-      ],
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "guest"
-        }
-      ],
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "g"
+          "key": "id"
         }
       ],
       "destination": "/api/index.js"
@@ -54,10 +29,7 @@
       ],
       "destination": "/api/index.js"
     },
-    { "source": "/intro", "destination": "/pages/intro.html" },
-    { "source": "/welcome", "destination": "/pages/intro.html" },
-    { "source": "/detail", "destination": "/pages/detail_page.html" },
-    { "source": "/invitation", "destination": "/pages/detail_page.html" }
+    { "source": "/:id([a-zA-Z0-9]+)", "destination": "/api/index.js?id=:id&base=1" }
   ],
   "headers": [
     {
@@ -66,6 +38,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/guests.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },

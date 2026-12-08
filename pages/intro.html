@@ -113,27 +113,40 @@
 
     <!-- Interactive Script -->
     <script>
-        function initGuestMeta() {
+        let resolvedGuestId = null;
+
+        async function initGuestMeta() {
             const urlParams = new URLSearchParams(window.location.search);
-            const guestParam = urlParams.get('to') || urlParams.get('name') || urlParams.get('guest') || urlParams.get('g');
-            if (guestParam) {
-                let decodedName = '';
-                try {
-                    const cleaned = guestParam.replace(/\+/g, ' ');
-                    decodedName = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-                } catch (e) {
-                    decodedName = guestParam.replace(/\+/g, ' ');
+            const guestId = (urlParams.get('id') || '').trim();
+            if (!guestId) {
+                resolvedGuestId = '';
+                return;
+            }
+
+            try {
+                const response = await fetch('../guests.json', { cache: 'no-cache' });
+                if (!response.ok) throw new Error(`Failed to load guests list (${response.status})`);
+                const guests = await response.json();
+                const matchedGuest = Array.isArray(guests)
+                    ? guests.find(item => item && String(item.value) === guestId)
+                    : null;
+
+                const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
+                if (!guestName) {
+                    resolvedGuestId = '';
+                    return;
                 }
-                decodedName = decodedName.trim();
-                if (decodedName) {
-                    const dynamicDesc = `សូមគោរពអញ្ជើញ ${decodedName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
-                    const metaDesc = document.querySelector('meta[name="description"]');
-                    if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
-                    const ogDesc = document.querySelector('meta[property="og:description"]');
-                    if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
-                    const twDesc = document.querySelector('meta[name="twitter:description"]');
-                    if (twDesc) twDesc.setAttribute('content', dynamicDesc);
-                }
+
+                resolvedGuestId = matchedGuest.value;
+                const dynamicDesc = `សូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
+                const metaDesc = document.querySelector('meta[name="description"]');
+                if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
+                const ogDesc = document.querySelector('meta[property="og:description"]');
+                if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
+                const twDesc = document.querySelector('meta[name="twitter:description"]');
+                if (twDesc) twDesc.setAttribute('content', dynamicDesc);
+            } catch (err) {
+                console.error('Could not resolve guest ID:', err);
             }
         }
 
@@ -170,9 +183,12 @@
             // Add smooth exit fade
             document.body.classList.add('page-exit');
 
-            // Preserve search query parameters (e.g., ?to=GuestName)
-            const searchParams = window.location.search || '';
-            const targetUrl = 'detail_page.html' + searchParams;
+            // Only preserve valid guest id parameter (strip arbitrary query params)
+            const rawId = (new URLSearchParams(window.location.search).get('id') || '').trim();
+            const idToForward = resolvedGuestId !== null ? resolvedGuestId : rawId;
+            const targetUrl = idToForward
+                ? `detail_page.html?id=${encodeURIComponent(idToForward)}`
+                : 'detail_page.html';
 
             setTimeout(() => {
                 saveAudioPosition();
@@ -193,30 +209,6 @@
                 coverWrapper.addEventListener('click', directToDetail);
             }
         });
-
-        function initGuestMeta() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const guestParam = urlParams.get('to') || urlParams.get('name') || urlParams.get('guest') || urlParams.get('g');
-            if (guestParam) {
-                let decodedName = '';
-                try {
-                    const cleaned = guestParam.replace(/\+/g, ' ');
-                    decodedName = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-                } catch (e) {
-                    decodedName = guestParam.replace(/\+/g, ' ');
-                }
-                decodedName = decodedName.trim();
-                if (decodedName) {
-                    const dynamicDesc = `សូមគោរពអញ្ជើញ ${decodedName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
-                    const metaDesc = document.querySelector('meta[name="description"]');
-                    if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
-                    const ogDesc = document.querySelector('meta[property="og:description"]');
-                    if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
-                    const twDesc = document.querySelector('meta[name="twitter:description"]');
-                    if (twDesc) twDesc.setAttribute('content', dynamicDesc);
-                }
-            }
-        }
 
         /* ==========================================================================
            2. AUDIO CONTROLLER WITH INTRO & DETAIL CONTINUITY
@@ -332,30 +324,6 @@
             saveAudioPosition();
             if (musicToggle) musicToggle.classList.remove('playing');
             localStorage.setItem('wedding_music_state', 'paused');
-        }
-
-        function initGuestMeta() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const guestParam = urlParams.get('to') || urlParams.get('name') || urlParams.get('guest') || urlParams.get('g');
-            if (guestParam) {
-                let decodedName = '';
-                try {
-                    const cleaned = guestParam.replace(/\+/g, ' ');
-                    decodedName = cleaned.includes('%') ? decodeURIComponent(cleaned) : cleaned;
-                } catch (e) {
-                    decodedName = guestParam.replace(/\+/g, ' ');
-                }
-                decodedName = decodedName.trim();
-                if (decodedName) {
-                    const dynamicDesc = `សូមគោរពអញ្ជើញ ${decodedName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
-                    const metaDesc = document.querySelector('meta[name="description"]');
-                    if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
-                    const ogDesc = document.querySelector('meta[property="og:description"]');
-                    if (ogDesc) ogDesc.setAttribute('content', dynamicDesc);
-                    const twDesc = document.querySelector('meta[name="twitter:description"]');
-                    if (twDesc) twDesc.setAttribute('content', dynamicDesc);
-                }
-            }
         }
 
         /* ==========================================================================
