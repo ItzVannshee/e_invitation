@@ -2,12 +2,12 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/intro", "destination": "/pages/intro.html" },
-    { "source": "/welcome", "destination": "/pages/intro.html" },
-    { "source": "/detail", "destination": "/pages/detail_page.html" },
-    { "source": "/invitation", "destination": "/pages/detail_page.html" },
-    { "source": "/g/:id", "destination": "/api/index.js?id=:id&base=1" },
-    { "source": "/invite/:id", "destination": "/api/index.js?id=:id&base=1" },
+    { "source": "/intro", "destination": "/pages/intro" },
+    { "source": "/welcome", "destination": "/pages/intro" },
+    { "source": "/detail", "destination": "/pages/detail_page" },
+    { "source": "/invitation", "destination": "/pages/detail_page" },
+    { "source": "/g/:id", "destination": "/api?id=:id&base=1" },
+    { "source": "/invite/:id", "destination": "/api?id=:id&base=1" },
     {
       "source": "/",
       "has": [
@@ -16,7 +16,7 @@
           "key": "id"
         }
       ],
-      "destination": "/api/index.js"
+      "destination": "/api"
     },
     {
       "source": "/",
@@ -27,9 +27,9 @@
           "value": "(?i).*(telegram|twitter|facebookexternalhit|whatsapp|linkedin|discord).*"
         }
       ],
-      "destination": "/api/index.js"
+      "destination": "/api"
     },
-    { "source": "/:id([a-zA-Z0-9]+)", "destination": "/api/index.js?id=:id&base=1" }
+    { "source": "/:id((?!api$|intro$|welcome$|detail$|invitation$|pages$|assets$|index$)[a-zA-Z0-9]+)", "destination": "/api?id=:id&base=1" }
   ],
   "headers": [
     {
