@@ -13,6 +13,31 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. DYNAMIC GUEST NAME FROM STATIC guests.json BY GUEST ID
 // ==========================================================================
 const DEFAULT_GUEST_NAME = 'ភ្ញៀវកិត្តិយស';
+const GUEST_SESSION_KEY = 'wedding_guest_id';
+
+function isCleanUrlSupported() {
+    return window.location.protocol !== 'file:'
+        && window.location.hostname !== 'localhost'
+        && window.location.hostname !== '127.0.0.1';
+}
+
+function saveGuestIdToSession(guestId) {
+    try {
+        if (guestId) {
+            sessionStorage.setItem(GUEST_SESSION_KEY, guestId);
+        } else {
+            sessionStorage.removeItem(GUEST_SESSION_KEY);
+        }
+    } catch (e) {}
+}
+
+function setCleanGuestUrl(guestId) {
+    if (!isCleanUrlSupported() || !window.history || !window.history.replaceState) return;
+    const desiredPath = guestId ? `/${encodeURIComponent(guestId)}` : '/';
+    if (window.location.pathname !== desiredPath || window.location.search) {
+        window.history.replaceState(null, '', desiredPath);
+    }
+}
 
 function getGuestIdFromUrl() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -45,20 +70,26 @@ async function initGuestName() {
     const guestId = getGuestIdFromUrl();
     const guestEl = document.getElementById('guest-name');
     const openBtn = document.getElementById('open-btn');
+    const cleanUrl = isCleanUrlSupported();
     const isRootFile = window.location.pathname === '/' || /\/index\.html$/i.test(window.location.pathname);
     const useAbsolutePaths = !isRootFile && window.location.protocol !== 'file:';
-    const introBaseHref = useAbsolutePaths ? '/pages/intro.html' : 'pages/intro.html';
+    const introBaseHref = cleanUrl ? '/pages/intro' : (useAbsolutePaths ? '/pages/intro.html' : 'pages/intro.html');
     const guestsJsonPath = useAbsolutePaths ? '/guests.json' : 'guests.json';
 
-    // Always strip arbitrary query params (like ?to=, ?name=, ?guest=, ?g=)
+    // Keep clean URL without ?id= on Vercel; preserve ?id= only for local static servers
     if (openBtn) {
-        openBtn.setAttribute('href', guestId ? `${introBaseHref}?id=${encodeURIComponent(guestId)}` : introBaseHref);
+        openBtn.setAttribute('href', (!cleanUrl && guestId) ? `${introBaseHref}?id=${encodeURIComponent(guestId)}` : introBaseHref);
     }
 
     if (!guestId) {
+        saveGuestIdToSession('');
         if (guestEl) guestEl.textContent = DEFAULT_GUEST_NAME;
+        setCleanGuestUrl('');
         return;
     }
+
+    // Store immediately so fast clicks before fetch completes keep the guest ID
+    saveGuestIdToSession(guestId);
 
     try {
         const response = await fetch(guestsJsonPath, { cache: 'no-cache' });
@@ -71,10 +102,15 @@ async function initGuestName() {
         const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
 
         if (!guestName) {
+            saveGuestIdToSession('');
             if (guestEl) guestEl.textContent = DEFAULT_GUEST_NAME;
             if (openBtn) openBtn.setAttribute('href', introBaseHref);
+            setCleanGuestUrl('');
             return;
         }
+
+        saveGuestIdToSession(matchedGuest.value);
+        setCleanGuestUrl(matchedGuest.value);
 
         if (guestEl) {
             guestEl.textContent = guestName;
@@ -103,7 +139,7 @@ async function initGuestName() {
         if (twDesc) twDesc.setAttribute('content', dynamicDesc);
 
         if (openBtn) {
-            openBtn.setAttribute('href', `${introBaseHref}?id=${encodeURIComponent(matchedGuest.value)}`);
+            openBtn.setAttribute('href', cleanUrl ? introBaseHref : `${introBaseHref}?id=${encodeURIComponent(matchedGuest.value)}`);
         }
     } catch (err) {
         console.error('Could not resolve guest ID:', err);

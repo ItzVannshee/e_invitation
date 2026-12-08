@@ -113,11 +113,52 @@
 
     <!-- Interactive Script -->
     <script>
+        const GUEST_SESSION_KEY = 'wedding_guest_id';
         let resolvedGuestId = null;
 
+        function isCleanUrlSupported() {
+            return window.location.protocol !== 'file:'
+                && window.location.hostname !== 'localhost'
+                && window.location.hostname !== '127.0.0.1';
+        }
+
+        function getStoredGuestId() {
+            const urlId = (new URLSearchParams(window.location.search).get('id') || '').trim();
+            if (urlId) return urlId;
+            try {
+                return (sessionStorage.getItem(GUEST_SESSION_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function saveGuestIdToSession(guestId) {
+            try {
+                if (guestId) {
+                    sessionStorage.setItem(GUEST_SESSION_KEY, guestId);
+                } else {
+                    sessionStorage.removeItem(GUEST_SESSION_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function setCleanGuestUrl(guestId) {
+            if (!isCleanUrlSupported() || !window.history || !window.history.replaceState) return;
+            const desiredPath = guestId ? `/${encodeURIComponent(guestId)}` : '/';
+            if (window.location.pathname !== desiredPath || window.location.search) {
+                window.history.replaceState(null, '', desiredPath);
+            }
+        }
+
+        // Immediately keep the browser URL clean as /<guestId>
+        const initialGuestId = getStoredGuestId();
+        if (initialGuestId) {
+            saveGuestIdToSession(initialGuestId);
+        }
+        setCleanGuestUrl(initialGuestId);
+
         async function initGuestMeta() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const guestId = (urlParams.get('id') || '').trim();
+            const guestId = initialGuestId;
             if (!guestId) {
                 resolvedGuestId = '';
                 return;
@@ -134,10 +175,14 @@
                 const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
                 if (!guestName) {
                     resolvedGuestId = '';
+                    saveGuestIdToSession('');
+                    setCleanGuestUrl('');
                     return;
                 }
 
                 resolvedGuestId = matchedGuest.value;
+                saveGuestIdToSession(resolvedGuestId);
+                setCleanGuestUrl(resolvedGuestId);
                 const dynamicDesc = `សូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ នៅថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ ២០២៧`;
                 const metaDesc = document.querySelector('meta[name="description"]');
                 if (metaDesc) metaDesc.setAttribute('content', dynamicDesc);
@@ -183,12 +228,14 @@
             // Add smooth exit fade
             document.body.classList.add('page-exit');
 
-            // Only preserve valid guest id parameter (strip arbitrary query params)
-            const rawId = (new URLSearchParams(window.location.search).get('id') || '').trim();
-            const idToForward = resolvedGuestId !== null ? resolvedGuestId : rawId;
-            const targetUrl = idToForward
-                ? `detail_page.html?id=${encodeURIComponent(idToForward)}`
-                : 'detail_page.html';
+            const idToForward = resolvedGuestId !== null ? resolvedGuestId : initialGuestId;
+            if (idToForward) {
+                saveGuestIdToSession(idToForward);
+            }
+
+            const targetUrl = isCleanUrlSupported()
+                ? '/pages/detail_page'
+                : (idToForward ? `detail_page.html?id=${encodeURIComponent(idToForward)}` : 'detail_page.html');
 
             setTimeout(() => {
                 saveAudioPosition();

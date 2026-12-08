@@ -14,25 +14,75 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. DYNAMIC GUEST NAME FROM STATIC guests.json BY GUEST ID
 // ==========================================================================
 const DEFAULT_GUEST_NAME = 'ភ្ញៀវកិត្តិយស';
+const GUEST_SESSION_KEY = 'wedding_guest_id';
+
+function isCleanUrlSupported() {
+    return window.location.protocol !== 'file:'
+        && window.location.hostname !== 'localhost'
+        && window.location.hostname !== '127.0.0.1';
+}
+
+function getStoredGuestId() {
+    const urlId = (new URLSearchParams(window.location.search).get('id') || '').trim();
+    if (urlId) return urlId;
+    try {
+        return (sessionStorage.getItem(GUEST_SESSION_KEY) || '').trim();
+    } catch (e) {
+        return '';
+    }
+}
+
+function saveGuestIdToSession(guestId) {
+    try {
+        if (guestId) {
+            sessionStorage.setItem(GUEST_SESSION_KEY, guestId);
+        } else {
+            sessionStorage.removeItem(GUEST_SESSION_KEY);
+        }
+    } catch (e) {}
+}
+
+function setCleanGuestUrl(guestId) {
+    if (!isCleanUrlSupported() || !window.history || !window.history.replaceState) return;
+    const desiredPath = guestId ? `/${encodeURIComponent(guestId)}` : '/';
+    if (window.location.pathname !== desiredPath || window.location.search) {
+        window.history.replaceState(null, '', desiredPath);
+    }
+}
+
+// Immediately keep the browser URL clean as /<guestId>
+const initialGuestId = getStoredGuestId();
+if (initialGuestId) {
+    saveGuestIdToSession(initialGuestId);
+}
+setCleanGuestUrl(initialGuestId);
 
 async function initGuestName() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const guestId = (urlParams.get('id') || '').trim();
+    const guestId = initialGuestId;
     const guestTargetEl = document.getElementById('guest-target-name');
     const backLinks = document.querySelectorAll('.btn-return, .floating-back-btn');
+    const cleanUrl = isCleanUrlSupported();
 
     const updateBackLinks = (validId) => {
         backLinks.forEach(link => {
-            const rawHref = link.getAttribute('href').split('?')[0];
-            link.setAttribute('href', validId ? `${rawHref}?id=${encodeURIComponent(validId)}` : rawHref);
+            if (cleanUrl) {
+                link.setAttribute('href', validId ? `/${encodeURIComponent(validId)}` : '/');
+            } else {
+                const rawHref = link.getAttribute('href').split('?')[0];
+                link.setAttribute('href', validId ? `${rawHref}?id=${encodeURIComponent(validId)}` : rawHref);
+            }
         });
     };
 
     if (!guestId) {
+        saveGuestIdToSession('');
         if (guestTargetEl) guestTargetEl.textContent = DEFAULT_GUEST_NAME;
         updateBackLinks('');
+        setCleanGuestUrl('');
         return;
     }
+
+    updateBackLinks(guestId);
 
     try {
         const response = await fetch('../guests.json', { cache: 'no-cache' });
@@ -45,10 +95,15 @@ async function initGuestName() {
         const guestName = matchedGuest && matchedGuest.text ? String(matchedGuest.text).trim() : '';
 
         if (!guestName) {
+            saveGuestIdToSession('');
             if (guestTargetEl) guestTargetEl.textContent = DEFAULT_GUEST_NAME;
             updateBackLinks('');
+            setCleanGuestUrl('');
             return;
         }
+
+        saveGuestIdToSession(matchedGuest.value);
+        setCleanGuestUrl(matchedGuest.value);
 
         if (guestTargetEl) {
             guestTargetEl.textContent = guestName;
