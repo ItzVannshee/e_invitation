@@ -37,10 +37,12 @@ module.exports = (req, res) => {
 
         // 4. Determine host for absolute Open Graph image URL
         const proto = req.headers['x-forwarded-proto'] || 'https';
-        const host = req.headers['x-forwarded-host'] || req.headers.host || '';
-        const origin = host ? `${proto}://${host}` : '';
+        const host = req.headers['x-forwarded-host'] || req.headers.host || 'vannsheekanika.vercel.app';
+        const origin = `${proto}://${host}`;
         const imageUrl = `${origin}/assets/decorations/banner.jpg`;
-        const pageUrl = `${origin}${req.url}`;
+        const pageUrl = guestClean && rawId
+            ? `${origin}/${encodeURIComponent(rawId)}`
+            : `${origin}/`;
 
         // 5. Read base index.html
         const indexPath = path.join(process.cwd(), 'index.html');
@@ -80,7 +82,7 @@ module.exports = (req, res) => {
         }
 
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
         return res.status(200).send(html);
     } catch (err) {
         console.error('Error serving dynamic meta preview:', err);
