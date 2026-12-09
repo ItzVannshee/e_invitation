@@ -15,8 +15,8 @@
     <meta property="og:image" content="https://vannsheekanika.vercel.app/assets/decorations/preview.jpg">
     <meta property="og:image:secure_url" content="https://vannsheekanika.vercel.app/assets/decorations/preview.jpg">
     <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="2048">
-    <meta property="og:image:height" content="3072">
+    <meta property="og:image:width" content="1000">
+    <meta property="og:image:height" content="1500">
     <meta property="og:image:alt" content="✨ ស៊ុន វណ្ណស៊ី និង លុយ កាន្និកា ✨">
     <meta property="og:locale" content="km_KH">
 
@@ -27,12 +27,15 @@
     <meta name="twitter:image" content="https://vannsheekanika.vercel.app/assets/decorations/preview.jpg">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="assets/decorations/logo_sak_green_white.png">
+    <link rel="icon" type="image/png" href="assets/decorations/logo_sak_green_white.png?v=2">
+
+    <!-- Prefetch intro cover photo for instant transition -->
+    <link rel="prefetch" href="assets/photos/photo3.webp" as="image">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dangrek&family=Great+Vibes&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Kdam+Thmor+Pro&family=Moul&family=Preahvihear&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dangrek&family=Great+Vibes&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Kdam+Thmor+Pro&family=Moul&display=swap" rel="stylesheet">
     
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -45,17 +48,17 @@
 
     <!-- Cover Floral Decorations -->
     <div class="decor-top">
-        <img src="assets/decorations/header_green_flower.webp" alt="Header Green Flower">
+        <img src="assets/decorations/header_green_flower.webp?v=2" alt="Header Green Flower" decoding="async">
     </div>
     <div class="decor-bottom">
-        <img src="assets/decorations/bottom_green_flower.webp" alt="Bottom Green Flower">
+        <img src="assets/decorations/bottom_green_flower.webp?v=2" alt="Bottom Green Flower" decoding="async">
     </div>
 
     <!-- Main Cover Content Card -->
     <main class="cover-container">
         <!-- Golden Wedding Monogram / Logo -->
         <div class="logo-wrapper">
-            <img src="assets/decorations/logo_sak_green_white.png" alt="Vannshee & Kanika Logo" class="gold-logo">
+            <img src="assets/decorations/logo_sak_green_white.png?v=2" alt="Vannshee & Kanika Logo" class="gold-logo" fetchpriority="high" decoding="async">
         </div>
 
         <!-- Ceremony Header -->
