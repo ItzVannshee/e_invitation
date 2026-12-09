@@ -39,7 +39,7 @@ module.exports = (req, res) => {
         const proto = req.headers['x-forwarded-proto'] || 'https';
         const host = req.headers['x-forwarded-host'] || req.headers.host || 'vannsheekanika.vercel.app';
         const origin = `${proto}://${host}`;
-        const imageUrl = `${origin}/assets/decorations/preview.jpg`;
+        const imageUrl = `${origin}/assets/decorations/og-preview.jpg`;
         const pageUrl = guestClean && rawId
             ? `${origin}/${encodeURIComponent(rawId)}`
             : `${origin}/`;
