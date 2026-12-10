@@ -46,6 +46,39 @@ html, body {
 }
 
 /* ==========================================================================
+   CUSTOM GREEN SCROLLBAR
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #eef5f0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--green-light) 0%, var(--green-primary) 55%, var(--green-dark) 100%);
+    border-radius: 999px;
+    border: 2px solid #eef5f0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--green-primary) 0%, var(--green-dark) 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: var(--green-dark);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: var(--green-primary) #eef5f0;
+    }
+}
+
+/* ==========================================================================
    CANVAS PETALS OVERLAY
    ========================================================================== */
 #petals-canvas {

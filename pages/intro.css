@@ -5,6 +5,9 @@
 
 :root {
     --primary-color: #234731;
+    --green-primary: #156d3e;
+    --green-light: #208b50;
+    --green-dark: #0f4d2c;
     --green-gradient: linear-gradient(135deg, #156d3e 0%, #259b58 50%, #0d4426 100%);
     --bg-cream: #faf7f2;
 }
@@ -33,6 +36,39 @@ html, body {
     position: relative;
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* ==========================================================================
+   CUSTOM GREEN SCROLLBAR
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #eef5f0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--green-light) 0%, var(--green-primary) 55%, var(--green-dark) 100%);
+    border-radius: 999px;
+    border: 2px solid #eef5f0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--green-primary) 0%, var(--green-dark) 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: var(--green-dark);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: var(--green-primary) #eef5f0;
+    }
 }
 
 /* Page Exit / Fade Transition */
