@@ -563,8 +563,13 @@
         let height = window.innerHeight;
 
         const isIntro = Boolean(document.querySelector('.intro-card'));
+        const isDetail = Boolean(document.querySelector('.main-wrapper'));
         const isMobile = width < 768;
-        const count = isIntro ? (isMobile ? 4 : 6) : (isMobile ? 5 : 8);
+        const count = isIntro
+            ? (isMobile ? 4 : 6)
+            : isDetail
+                ? (isMobile ? 8 : 12)
+                : (isMobile ? 5 : 8);
 
         const butterflies = [];
         for (let i = 0; i < count; i++) {
