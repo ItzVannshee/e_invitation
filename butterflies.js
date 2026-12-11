@@ -165,12 +165,6 @@
                     transform: translate3d(calc(var(--sx) + var(--dx)), calc(var(--sy) + var(--dy)), 0) scale(0.15);
                 }
             }
-
-            @media (prefers-reduced-motion: reduce) {
-                #butterfly-layer {
-                    display: none !important;
-                }
-            }
         `;
         document.head.appendChild(style);
     }
@@ -547,9 +541,6 @@
     }
 
     function initGreenButterflies() {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-        }
         if (document.getElementById('butterfly-layer')) return;
 
         injectStyles();
